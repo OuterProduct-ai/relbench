@@ -1,0 +1,33 @@
+# rel-trial/study-outcome train+val refit (12,954 rows; every window closes by 2020-12-31, before the 2021-01-01 test
+# timestamp); 8 seeds, submitted as their equal-weight logit average. Length at the minimum of train.toml's
+# seed-averaged validation loss: step 500 of 375 updates/epoch = 1.333 epochs, times 405 updates/epoch on train+val =
+# --max-updates 540. bs 32, lr 2e-5, balanced loss.
+name = "rel-trial-study-outcome-refit"
+base = "config/base.toml"
+build = [
+  ["prep_official.py", "build", "rel-trial/study-outcome", "--rules", "question,once,ages,past"],
+  ["prep_official.py", "merge", "rel-trial/study-outcome", "rel-trial/study-outcome-refit"],
+]
+
+[run]
+data_prefix = "rel-trial/study-outcome-refit"
+max_updates = 540
+
+[set]
+task = "rel-trial/study-outcome"
+"model.name" = "Qwen/Qwen3.5-2B"
+"lora.dropout" = 0.1
+"lora.alpha" = 0
+"training.batch_size" = 32
+"training.weight_decay" = 0.01
+"training.class_weights" = "balanced"
+"data.rules" = ["question", "once", "ages", "past"]
+"data.serializer" = "serializer"
+"checkpoints.every" = 999999
+"training.learning_rate" = 2e-5
+"training.lr_schedule" = "linear"
+"training.epochs" = 2
+"lora.rank" = 32
+
+[grid]
+"training.seed" = [42, 43, 44, 45, 46, 47, 48, 49]

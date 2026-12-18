@@ -1,0 +1,28 @@
+# rel-trial/study-outcome train only (11,994 train / 960 validation rows): picks the refit length of refit.toml.
+# 8 seeds, 6 epochs (375 updates/epoch), checkpoints every 100 updates. bs 32 with lr 2e-5, the small-task setting;
+# balanced loss.
+name = "rel-trial-study-outcome-train"
+base = "config/base.toml"
+
+[run]
+data_prefix = "rel-trial/study-outcome"
+early_stop_nll_pct = 0.1
+
+[set]
+task = "rel-trial/study-outcome"
+"model.name" = "Qwen/Qwen3.5-2B"
+"lora.dropout" = 0.1
+"training.weight_decay" = 0.01
+"training.class_weights" = "balanced"
+"lora.alpha" = 0
+"training.learning_rate" = 2e-5
+"training.lr_schedule" = "linear"
+"training.epochs" = 6
+"lora.rank" = 32
+"training.batch_size" = 32
+"checkpoints.every" = 100
+"data.rules" = ["question", "once", "ages", "past"]
+"data.serializer" = "serializer"
+
+[grid]
+"training.seed" = [42, 43, 44, 45, 46, 47, 48, 49]

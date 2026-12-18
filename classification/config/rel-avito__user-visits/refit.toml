@@ -1,0 +1,35 @@
+# rel-avito/user-visits train+val daily-anchor refit (2015-04-26..2015-05-09; every window closes before the 2015-05-14
+# test timestamp); 8 seeds, submitted as their equal-weight logit average. Length at the minimum of train.toml's
+# seed-averaged validation loss: step 3,500 of 3,970 updates/epoch = 0.882 epochs, times 6,446 updates/epoch on
+# train+val = --max-updates 5683. bs 64, lr 3e-5, unweighted loss.
+name = "rel-avito-user-visits-refit"
+base = "config/base.toml"
+build = [
+  ["prep_official.py", "build", "rel-avito/user-visits", "--rules", "question,once,ages,windows,past,focus", "--splits", "validation,test"],
+  ["pretokenize.py", "rel-avito/user-visits"],
+  ["prep_daily.py", "rel-avito/user-visits", "--dest-prefix", "rel-avito/user-visits-train", "--base-prefix", "rel-avito/user-visits", "--rules", "question,once,ages,windows,past,focus"],
+  ["prep_daily.py", "rel-avito/user-visits", "--dest-prefix", "rel-avito/user-visits-refit", "--base-prefix", "rel-avito/user-visits", "--rules", "question,once,ages,windows,past,focus", "--include-val"],
+]
+
+[run]
+data_prefix = "rel-avito/user-visits-refit"
+max_updates = 5683
+
+[set]
+task = "rel-avito/user-visits"
+"model.name" = "Qwen/Qwen3.5-2B"
+"lora.dropout" = 0.1
+"lora.alpha" = 0
+"training.batch_size" = 64
+"training.weight_decay" = 0.01
+"training.class_weights" = "none"
+"data.rules" = ["question", "once", "ages", "windows", "past", "focus"]
+"data.serializer" = "serializer"
+"checkpoints.every" = 999999
+"training.learning_rate" = 3e-5
+"training.lr_schedule" = "linear"
+"training.epochs" = 1
+"lora.rank" = 32
+
+[grid]
+"training.seed" = [42, 43, 44, 45, 46, 47, 48, 49]

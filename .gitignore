@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+.local/
+# Prepared datasets, RelBench downloads, sweep outputs (checkpoint lists, predictions, ensembles), submissions
+/data/
+/out/
+/classification/out/
+/submission-*.zip
+/submission/
+*.jsonl
+*.parquet
+*.u32
+*.i64
+*.pdf
+RUNS.md

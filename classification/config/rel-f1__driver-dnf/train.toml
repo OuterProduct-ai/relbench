@@ -1,0 +1,27 @@
+# rel-f1/driver-dnf train only: picks the refit length of refit.toml. 8 seeds, 4 epochs (357 updates/epoch),
+# checkpoints every 180 updates (about half an epoch).
+# bs 32 with lr 2e-5, the small-task setting; unweighted loss.
+name = "rel-f1-driver-dnf-train"
+base = "config/base.toml"
+
+[run]
+data_prefix = "rel-f1/driver-dnf"
+
+[set]
+task = "rel-f1/driver-dnf"
+"model.name" = "Qwen/Qwen3.5-2B"
+"lora.dropout" = 0.1
+"lora.alpha" = 0
+"training.batch_size" = 32
+"training.weight_decay" = 0.01
+"training.class_weights" = "none"
+"data.rules" = ["question", "once", "ages", "windows", "past", "focus"]
+"data.serializer" = "serializer"
+"checkpoints.every" = 180
+"training.learning_rate" = 2e-5
+"training.lr_schedule" = "linear"
+"training.epochs" = 4
+"lora.rank" = 32
+
+[grid]
+"training.seed" = [42, 43, 44, 45, 46, 47, 48, 49]

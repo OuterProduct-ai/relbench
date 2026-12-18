@@ -1,0 +1,34 @@
+# rel-hm/user-churn train+val refit (rel-hm/user-churn-refit; validation labels close by the 2020-09-14 test timestamp);
+# 8 seeds, submitted as their equal-weight logit average. train.toml's recipe, for the length at its
+# seed-mean validation-loss minimum (blend.py loss): step 39,000 of 29,943 updates/epoch = 1.3025 epochs, times
+# 30,541 updates/epoch on train+val = --max-updates 39779.
+name = "rel-hm-user-churn-refit"
+base = "config/base.toml"
+build = [
+  ["prep_official.py", "build", "rel-hm/user-churn", "--rules", "question,once,ages,windows,past,focus"],
+  ["pretokenize.py", "rel-hm/user-churn", "--memory-gib", "64"],
+  ["merge_tokens.py", "rel-hm/user-churn", "rel-hm/user-churn-refit", "aeba175ade12cd69", "2020-09-14", "7", "hm-refit"],
+]
+
+[run]
+data_prefix = "rel-hm/user-churn-refit"
+max_updates = 39779
+
+[set]
+task = "rel-hm/user-churn"
+"model.name" = "Qwen/Qwen3.5-2B"
+"lora.dropout" = 0.1
+"lora.alpha" = 0
+"training.batch_size" = 128
+"training.weight_decay" = 0.01
+"training.class_weights" = "balanced"
+"data.rules" = ["question", "once", "ages", "windows", "past", "focus"]
+"data.serializer" = "serializer"
+"checkpoints.every" = 999999
+"training.learning_rate" = 4e-5
+"training.lr_schedule" = "linear"
+"training.epochs" = 2
+"lora.rank" = 32
+
+[grid]
+"training.seed" = [42, 43, 44, 45, 46, 47, 48, 49]

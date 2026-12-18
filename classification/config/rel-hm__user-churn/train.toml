@@ -1,0 +1,29 @@
+# rel-hm/user-churn on the full 3,832,692-row training table, train only; 2 seeds, 2 epochs, checkpoints every 3,000
+# updates (384k rows). bs 128 with lr 4e-5, the large-task setting: the higher rate with the larger batch (2x the rate
+# for 4x the batch). Picks the refit length of refit.toml: the checkpoint with the lowest seed-mean
+# validation loss among those both seeds reached (blend.py loss).
+name = "rel-hm-user-churn-train"
+base = "config/base.toml"
+
+[run]
+data_prefix = "rel-hm/user-churn"
+early_stop_nll_pct = 0.1
+
+[set]
+task = "rel-hm/user-churn"
+"model.name" = "Qwen/Qwen3.5-2B"
+"lora.dropout" = 0.1
+"lora.alpha" = 0
+"training.batch_size" = 128
+"training.weight_decay" = 0.01
+"training.class_weights" = "balanced"
+"data.rules" = ["question", "once", "ages", "windows", "past", "focus"]
+"data.serializer" = "serializer"
+"checkpoints.every" = 3000
+"training.learning_rate" = 4e-5
+"training.lr_schedule" = "linear"
+"training.epochs" = 2
+"lora.rank" = 32
+
+[grid]
+"training.seed" = [42, 43]

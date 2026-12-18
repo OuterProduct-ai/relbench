@@ -1,0 +1,33 @@
+# rel-f1/driver-top3 train+val refit (1,941 rows; every window closes before the 2010-01-01 test timestamp); 8 seeds,
+# submitted as their equal-weight logit average. Length at the minimum of train.toml's seed-averaged validation loss:
+# step 80 of 43 updates/epoch = 1.860 epochs, times 61 updates/epoch on train+val = --max-updates 113. bs 32, lr 2e-5,
+# balanced loss.
+name = "rel-f1-driver-top3-refit"
+base = "config/base.toml"
+build = [
+  ["prep_official.py", "build", "rel-f1/driver-top3", "--rules", "question,once,ages,windows,past,focus"],
+  ["prep_official.py", "merge", "rel-f1/driver-top3", "rel-f1/driver-top3-refit"],
+]
+
+[run]
+data_prefix = "rel-f1/driver-top3-refit"
+max_updates = 113
+
+[set]
+task = "rel-f1/driver-top3"
+"model.name" = "Qwen/Qwen3.5-2B"
+"lora.dropout" = 0.1
+"lora.alpha" = 0
+"training.batch_size" = 32
+"training.weight_decay" = 0.01
+"training.class_weights" = "balanced"
+"data.rules" = ["question", "once", "ages", "windows", "past", "focus"]
+"data.serializer" = "serializer"
+"checkpoints.every" = 999999
+"training.learning_rate" = 2e-5
+"training.lr_schedule" = "linear"
+"training.epochs" = 2
+"lora.rank" = 32
+
+[grid]
+"training.seed" = [42, 43, 44, 45, 46, 47, 48, 49]

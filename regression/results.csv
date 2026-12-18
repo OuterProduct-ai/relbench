@@ -1,0 +1,10 @@
+task,rows,seeds,nmae
+rel-amazon/item-ltv,178334,1,0.0684424128
+rel-amazon/user-ltv,351885,1,0.2373732717
+rel-avito/ad-ctr,1816,8,0.3306876506
+rel-event/user-attendance,1958,8,0.3077086664
+rel-f1/driver-position,760,2,0.3572473843
+rel-hm/item-sales,105542,1,0.0740986890
+rel-stack/post-votes,160903,1,0.1218800422
+rel-trial/site-success,22617,1,0.7319600301
+rel-trial/study-adverse,3098,3,0.0781416565

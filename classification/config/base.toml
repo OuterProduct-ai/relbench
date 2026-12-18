@@ -1,0 +1,35 @@
+# The settings every config (config/<db>__<task>/<role>.toml: `base = "config/base.toml"`) starts from; its [set] and
+# [grid] override them. cluster_sweep.py reads hardware.gpu_type for the TrainingCluster's GPU type and its GPU-hour
+# count; data.rules and data.serializer record how the config's dataset was serialized.
+
+task = ""                          # <database>/<task>, a RelBench binary classification task; every config sets it
+
+[model]
+name = "Qwen/Qwen3.5-2B"           # at the revision decision.SUPPORTED_MODELS pins
+
+[lora]
+rank = 32
+alpha = 64                         # LoRA's update is scaled by alpha / rank; 0 means twice the rank
+dropout = 0.1
+targets = "all-linear"             # every linear layer of the text model, or a list of module names
+
+[training]
+learning_rate = 2e-5
+epochs = 3                         # passes over the training rows; the warmup and the decay span all of them
+batch_size = 32                    # records an update
+warmup_fraction = 0.05             # share of updates over which the learning rate rises from zero
+lr_schedule = "linear"             # then falls to zero at the last update: "linear" or "cosine"
+weight_decay = 0.01                # AdamW's decoupled weight decay
+class_weights = "balanced"         # "balanced": each class weighted by the inverse of its share of the training rows; "none"
+seed = 42                          # the order of the records
+
+[data]
+rules = ["question", "once", "ages", "windows", "past", "focus"]  # the serializer rules the dataset was built with
+serializer = "serializer"          # the serializer the dataset was built with
+
+[checkpoints]
+every = 100                        # updates between checkpoints; each is scored on the whole validation table
+test_top = 2                       # a run's best checkpoints by validation AUROC scored on test, besides its last
+
+[hardware]
+gpu_type = "H100"                  # OuterProduct may serve H200s for an H100 request

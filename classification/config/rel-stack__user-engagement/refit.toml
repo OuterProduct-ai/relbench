@@ -1,0 +1,32 @@
+# rel-stack/user-engagement train+val refit on every official training anchor plus validation's (validation labels
+# close 2020-12-31, before the 2021-01-01 test timestamp); 8 seeds, submitted as their equal-weight logit average.
+# Prompts: grandchildren; postHistory/postLinks dropped; Body/Text/ContentLicense/UserDisplayName/OwnerDisplayName
+# stripped; users.AboutMe/WebsiteUrl dropped; text 120 / cell 80 characters. bs 128 with lr 4e-5, the large-task
+# setting: the higher rate with the larger batch. 1 epoch, linear decay to 0, unweighted loss.
+name = "rel-stack-user-engagement-refit"
+base = "config/base.toml"
+build = [
+  ["prep_daily.py", "rel-stack/user-engagement", "--dest-prefix", "rel-stack/user-engagement-refit", "--official-anchors", "--include-val", "--rules", "question,once,ages,windows,past,focus,grandchildren", "--drop-tables", "postHistory,postLinks", "--drop-columns", "Body,Text,ContentLicense,UserDisplayName,OwnerDisplayName", "--drop-entity-columns", "AboutMe,WebsiteUrl", "--text-cap", "120", "--cell-cap", "80", "--rebuild-all-splits", "--cpu", "32", "--serialize-workers", "24", "--memory-gib", "160", "--timeout-hours", "12"],
+]
+
+[run]
+data_prefix = "rel-stack/user-engagement-refit"
+
+[set]
+task = "rel-stack/user-engagement"
+"model.name" = "Qwen/Qwen3.5-2B"
+"lora.dropout" = 0.1
+"lora.alpha" = 0
+"training.batch_size" = 128
+"training.weight_decay" = 0.01
+"training.class_weights" = "none"
+"data.rules" = ["question", "once", "ages", "windows", "past", "focus", "grandchildren"]
+"data.serializer" = "serializer"
+"checkpoints.every" = 999999
+"training.learning_rate" = 4e-5
+"training.lr_schedule" = "linear"
+"training.epochs" = 1
+"lora.rank" = 32
+
+[grid]
+"training.seed" = [42, 43, 44, 45, 46, 47, 48, 49]

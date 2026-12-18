@@ -1,0 +1,33 @@
+# rel-amazon/user-churn train+val refit; 6 seeds, submitted as their equal-weight logit average.
+# Training window by the validation-rate rule, the first quarterly anchor whose train+val positive rate is closest to
+# validation's: 2015-01-01..2015-10-01, 4 anchors including validation's (1,658,268 rows, 61.1% positive against 64.2% in
+# validation). Validation labels close 2015-12-31, before the 2016-01-01 test timestamp.
+# Prompts drop review_text and the inlined product description HTML. bs 128 with lr 4e-5, the large-task setting: the
+# higher rate with the larger batch. 1 epoch (12,955 updates), linear decay to 0, balanced loss.
+name = "rel-amazon-user-churn-refit"
+base = "config/base.toml"
+build = [
+  ["prep_daily.py", "rel-amazon/user-churn", "--dest-prefix", "rel-amazon/user-churn-refit", "--official-anchors", "--include-val", "--first-anchor", "2015-01-01", "--rules", "question,once,ages,windows,past,focus", "--drop-columns", "review_text,description", "--text-cap", "120", "--cell-cap", "80", "--rebuild-all-splits", "--cpu", "32", "--serialize-workers", "16", "--memory-gib", "192", "--timeout-hours", "12"],
+]
+
+[run]
+data_prefix = "rel-amazon/user-churn-refit"
+
+[set]
+task = "rel-amazon/user-churn"
+"model.name" = "Qwen/Qwen3.5-2B"
+"lora.dropout" = 0.1
+"lora.alpha" = 0
+"training.batch_size" = 128
+"training.weight_decay" = 0.01
+"training.class_weights" = "balanced"
+"data.rules" = ["question", "once", "ages", "windows", "past", "focus"]
+"data.serializer" = "serializer"
+"checkpoints.every" = 999999
+"training.learning_rate" = 4e-5
+"training.lr_schedule" = "linear"
+"training.epochs" = 1
+"lora.rank" = 32
+
+[grid]
+"training.seed" = [42, 43, 44, 45, 46, 47]
